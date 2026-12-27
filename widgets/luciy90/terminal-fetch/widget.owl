@@ -658,28 +658,26 @@ widget "terminal fetch" {
           Line { key: str.packages; value: lx.pkgs == null ? null : "${lx.pkgs} (${lx.explicit} ${str.explicit})"; size: 13; keyWidth: 110 }
           Line { key: "shell"; value: lx.shell; size: 13; keyWidth: 110 }
           Line { key: str.upgraded; value: (lx.upgraded ?? "") == "" ? str.never : lx.upgraded; size: 13; keyWidth: 110 }
-          Row {
-            justify: end
-            Text { text: "[ $ fastfetch ↗ ]"; padding: [4,10]; font: mono; color: green; onTap: terminal("command -v fastfetch >/dev/null && fastfetch || echo 'fastfetch is not installed: pacman -S fastfetch'", "fastfetch") }
-          }
         } else {
           Text { text: str.notInstalled; style: small; color: muted }
-          Row {
-            justify: end
-            Button { text: str.installLinux; color: accent; onTap: launcher("linux") }
-          }
         }
       }
       Row {
         fill: width
-        justify: end
         align: center
         height: 32
+        if linux {
+          Text { text: "[ $ fastfetch ↗ ]"; padding: [0,7]; font: mono; fontSize: 12; color: green; onTap: terminal("command -v fastfetch >/dev/null && fastfetch || echo 'fastfetch is not installed: pacman -S fastfetch'", "fastfetch") }
+        } else {
+          Text { text: "[ ${str.installLinux} ]"; font: mono; fontSize: 12; color: green; maxLines: 1; padding: [0,7]; onTap: launcher("linux") }
+        }
+        Spacer { weight: 1 }
         Text {
-          spans: [{text: "github.com/", color: muted}, {text: "Luciy90 ↗", color: accent}]
+          spans: ["[ github.com/", {text: "Luciy90 ↗", color: accent}, " ]"]
+          color: muted
           font: mono
           fontSize: 12
-          padding: [4,7]
+          padding: [0,7]
           onTap: url("https://github.com/Luciy90")
         }
       }
