@@ -14,7 +14,7 @@ widget "ai hub" {
       centered: (v,n) => pad(pad(take(v,n),floor((n+min(n,len(v)))/2)," "),-n," ")
       metric: (k,v) => "  "+pad(take(k,21),-21," ")+pad(fmtNum(v),24," ")
       rule: k => "+"+pad("",floor((43-len(k))/2),"-")+"[ "+k+" ]"+pad("",ceil((43-len(k))/2),"-")+"+"
-      byDay: "daily"; allMode: "all"; cleanMode: "uncached"; peakBar: "peak"; folder: "folder"; cacheNote: "  new input excludes cache"; shortcuts: "+ pin     hold to rename"; lifetimeNote: "  lifetime tokens · folder · last update"; liveNote: "  ▶ active    ~ hidden    ! unavailable"; renameNote: "  ↑ ↓ list    ← → tabs"
+      byDay: "daily"; allMode: "all"; cleanMode: "uncached"; peakBar: "peak"; folder: "folder"; cacheNote: "  total includes cache"; shortcuts: "+ pin     hold to rename"; lifetimeNote: "  lifetime tokens · folder · last update"; liveNote: "  ▶ active    ~ hidden    ! unavailable"; renameNote: " ↑↓ list  ←→ tabs"
       fresh: "new"; cache: "cache"; sent: "out"; days14: "14 days"; save: "save"; rename: "Chat name"; hint: "★ pin · hold to rename · ● running"; lifetime: "tokens per chat, all time"; today: "tokens today"; recent: "recent chats"; missing: "no chats yet"; failed: "read error"; pending: "reading…"; again: "refresh"; stats: "stats"; history: "chats"; hidden: "hidden"; search: "Search messages and press Enter"; monthTotal: "monthly tokens"; activity: "daily usage"; week: "Mo Tu We Th Fr Sa Su"; active: "active days"; average: "per active day"; peak: "peak"; summary: "monthly summary"; note: "Local usage logs, new input excludes cache, totals include it. Tap a date for details or the month to return to today." }
     ru {
       filters: ["все","активные","★","проекты"]; yesterday: "вчера"; mins: " мин"; hours: " ч"; nowLabel: "сейчас"
@@ -23,7 +23,7 @@ widget "ai hub" {
       centered: (v,n) => pad(pad(take(v,n),floor((n+min(n,len(v)))/2)," "),-n," ")
       metric: (k,v) => "  "+pad(take(k,21),-21," ")+pad(fmtNum(v),24," ")
       rule: k => "+"+pad("",floor((43-len(k))/2),"-")+"[ "+k+" ]"+pad("",ceil((43-len(k))/2),"-")+"+"
-      byDay: "по дням"; allMode: "всего"; cleanMode: "без кэша"; peakBar: "пик"; folder: "папка"; cacheNote: "  ввод без кэша · итог включает кэш"; shortcuts: "+ закрепить    удержать для имени"; lifetimeNote: "  токены за всё время · каталог · давность"; liveNote: "  ▶ активен    ~ скрыт    ! недоступен"; renameNote: "  ↑ ↓ список   ← → вкладки"
+      byDay: "по дням"; allMode: "всего"; cleanMode: "без кэша"; peakBar: "пик"; folder: "папка"; cacheNote: "  итог включает кэш"; shortcuts: "+ закрепить    удержать для имени"; lifetimeNote: "  токены за всё время · каталог · давность"; liveNote: "  ▶ активен    ~ скрыт    ! недоступен"; renameNote: " ↑↓ чаты  ←→ вкладки"
       fresh: "ввод"; cache: "кэш"; sent: "вывод"; days14: "14 дней"; save: "готово"; rename: "Название диалога"; hint: "☆ закрепить · удерживайте для имени · ● активен"; lifetime: "токены за всё время · обновление раз в минуту"; today: "токены сегодня"; recent: "последние диалоги"; missing: "пока нет диалогов"; failed: "ошибка чтения"; pending: "загрузка…"; again: "обновить"; stats: "статистика"; history: "диалоги"; hidden: "скрытые"; search: "Поиск по сообщениям · Enter"; monthTotal: "токены за месяц"; activity: "расход по дням"; week: "пн вт ср чт пт сб вс"; active: "активных дней"; average: "за активный день"; peak: "пик"; summary: "итоги месяца"; note: "По локальным журналам, ввод указан без кэша, итог включает кэш. Нажмите на день для деталей или на месяц, чтобы вернуться к сегодняшней дате." }
   }
   source cfg = file("~/.config/omalauncher/ai-hub.json") json
@@ -657,7 +657,7 @@ print(json.dumps(dict(cached=daily[2],monthCache=cached,trend=trend,chats=visibl
     {s:str.metric("~ "+str.average,round(overall/max(1,shownActive))),t:foreground},
     {s:shownActive ? str.metric("▲ "+str.peak+" "+pad(peakDay.day,2,"0")+"."+sub(info.month,5,7),peakValue) : "",t:foreground}
   ],range(3).map(i => {s:info.agents[i] == null ? "" : str.metric(info.agents[i].name,noCache ? info.agents[i].fresh : info.agents[i].amount),t:[accent,orange,magenta][i]}),[
-    {s:len(info.warnings) ? "! "+str.failed+" "+join(info.warnings,", ") : noCache ? str.centered(str.fresh+" + "+str.sent+" · "+str.cleanMode,49) : str.cacheNote,t:muted}
+    {s:len(info.warnings) ? "! "+str.failed+" "+join(info.warnings,", ") : noCache ? "  "+str.fresh+" + "+str.sent : str.cacheNote,t:muted}
   ]])
   let chatTints = windowChats.map(c => c.live ? green : c.pinned ? yellow : c.agent == "claude" ? orange : c.agent == "opencode" ? magenta : accent)
   let filterLine = join(range(4).map(i => str.centered((filterMode == i ? "[" : " ")+str.filters[i]+(filterMode == i ? "]" : " "),12)),"")
@@ -765,8 +765,8 @@ print(json.dumps(dict(cached=daily[2],monthCache=cached,trend=trend,chats=visibl
               if axis == "x" && !modes.saver {
                 settling = false
                 progress = clamp(dragStart - swipeX / max(120,screenWidth*0.56),0,1)
-              } else if historyTab && axis == "y" && abs(swipeY) >= (screenHeight-74)*4/34 {
-                scrollRows = clamp(firstChat - round(swipeY/((screenHeight-74)*4/34)),0,max(0,len(info.results)-visibleRows))
+              } else if historyTab && axis == "y" && abs(swipeY) >= (screenHeight-37)*4/34 {
+                scrollRows = clamp(firstChat - round(swipeY/((screenHeight-37)*4/34)),0,max(0,len(info.results)-visibleRows))
                 swipeY = 0
                 swipeX = 0
               }
@@ -785,7 +785,7 @@ print(json.dumps(dict(cached=daily[2],monthCache=cached,trend=trend,chats=visibl
               swipeY = 0
             }
             onLongPress: {
-              let lineNo = floor(y*34/(screenHeight-74))
+              let lineNo = floor(y*34/(screenHeight-37))
               let c = windowChats[floor((lineNo-4)/4)]
               if historyTab && lineNo>=4 && lineNo<28 && (lineNo-4)%4<3 && c != null {
                 searching = false
@@ -795,9 +795,11 @@ print(json.dumps(dict(cached=daily[2],monthCache=cached,trend=trend,chats=visibl
               }
             }
             onTap: {
-              let lineNo = floor(y*34/(screenHeight-74))
+              let lineNo = floor(y*34/(screenHeight-37))
               let colNo = floor(x*49/screenWidth)
-              if !settling && historyTab {
+              if !settling && lineNo==33 && colNo>=25 {
+                url("https://github.com/Luciy90")
+              } else if !settling && historyTab {
                 if lineNo<=1 {
                   if query != "" && colNo>=41 { query = ""; pageIndex = 0; scrollRows = 0 }
                   else { editing = ""; draft = query; searching = true }
@@ -886,7 +888,10 @@ print(json.dumps(dict(cached=daily[2],monthCache=cached,trend=trend,chats=visibl
             }
             for i in range(34) {
               let row = frameRows[i]
-              if i == 3 && progress == 0 && redraw>=1 && overall>0 {
+              if i==33 {
+                text(take(row,24),0,(i+0.5)*h,size:point,font:mono,align:start,color:muted)
+                text(["[ github.com/",{text:"Luciy90 ↗",color:accent}," ]"],width,(i+0.5)*h,size:point,font:mono,align:end,color:muted)
+              } else if i == 3 && progress == 0 && redraw>=1 && overall>0 {
                 text(["  ",{text:pad("",splitIn,"+"),color:cyan},{text:pad("",splitCache,"="),color:muted},{text:pad("",splitOut,"#"),color:green},sub(row,28,49)],0,(i+0.5)*h,size:point,font:mono,align:start,color:muted)
               } else if progress==0 && i>=9 && i<21 {
                 for j in range(7) {
@@ -929,19 +934,6 @@ print(json.dumps(dict(cached=daily[2],monthCache=cached,trend=trend,chats=visibl
               Text { text: "×"; fontSize: 18; padding: [6,8]; onTap: { editing = ""; searching = false } }
             }
           }
-        }
-      }
-      Row {
-        fill: width
-        justify: end
-        align: center
-        height: 32
-        Text {
-          spans: [{text: "github.com/", color: muted}, {text: "Luciy90 ↗", color: accent}]
-          font: mono
-          fontSize: 12
-          padding: [4,7]
-          onTap: url("https://github.com/Luciy90")
         }
       }
     }
