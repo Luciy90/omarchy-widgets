@@ -583,86 +583,104 @@ widget "terminal fetch" {
   screen {
     title: "$ fetch"
     Column {
-      scroll: true
-      gap: 6
+      fill: true
+      gap: 0
+      Column {
+        weight: 1
+        scroll: true
+        gap: 6
+        Row {
+          gap: 16
+          align: center
+          Logo { arch: linux; size: 72 }
+          Column {
+            gap: 6
+            weight: 1
+            Prompt { point: 16 }
+            Text { text: "omalauncher ${sys.launcher} · ${lower(sys.theme ?? str.byDefault)}"; style: small; color: muted; maxLines: 1 }
+            Palette { box: 18 }
+          }
+        }
+
+        Heading { label: onAndroid ? str.phone : str.device }
+        Line { key: "host"; value: dev == null ? null : "${dev.maker} ${dev.model}${sys.codename == null ? "" : " (${sys.codename})"}"; size: 13; keyWidth: 110 }
+        // Android's own facts: absent where the launcher is Linux.
+        if dev.android != null {
+          Line { key: "android"; value: "${dev.android} (sdk ${dev.sdk})"; size: 13; keyWidth: 110 }
+        }
+        if sys.patch != null {
+          Line { key: str.security; value: sys.patch; size: 13; keyWidth: 110 }
+        }
+        if sys.build != null {
+          Line { key: str.build; value: sys.build; size: 13; keyWidth: 110 }
+        }
+        Line { key: "kernel"; value: sys.kernel; size: 13; keyWidth: 110 }
+        Line { key: str.uptime; value: sys.uptime == null ? null : fmtDuration(sys.uptime); size: 13; keyWidth: 110 }
+        Line { key: str.locale; value: sys.locale == null ? null : "${sys.locale} · ${sys.timezone}"; size: 13; keyWidth: 110 }
+
+        Heading { label: str.hardware }
+        Line { key: "cpu"; value: sys.cpu == null ? null : trim("${sys.cpu.maker} ${sys.cpu.soc == "" ? sys.cpu.hardware : sys.cpu.soc}"); size: 13; keyWidth: 110 }
+        Line { key: str.cores; value: sys.cpu == null ? null : "${sys.cpu.cores} · ${sys.cpu.abi}${!sys.cpu.maxMhz ? "" : str.upTo(fixed(sys.cpu.maxMhz / 1000, 2))}"; size: 13; keyWidth: 110 }
+        Line { key: str.display; value: shown.width == null ? null : "${shown.width}x${shown.height} @ ${shown.hz}Hz${shown.dpi == null ? "" : " · ${shown.dpi} dpi"}"; size: 13; keyWidth: 110 }
+        Meter { label: str.memory; used: mem.used; total: mem.total; tint: round(mem.used / mem.total * 100) > 85 ? red : accent }
+        Meter { label: str.storage; used: disk.used; total: disk.total; tint: round(disk.used / disk.total * 100) > 90 ? red : accent }
+
+        Heading { label: str.network }
+        Line { key: str.speed; value: down == null ? null : "↓ ${fmtBytes(down)}/s · ↑ ${fmtBytes(up)}/s"; size: 13; keyWidth: 110 }
+        Line { key: str.received; value: net.rx == null ? null : "${fmtBytes(net.rx)}${net.mobileRx == null ? "" : " (${fmtBytes(net.mobileRx)} ${str.mobile})"}"; size: 13; keyWidth: 110 }
+        Line { key: str.sent; value: net.tx == null ? null : "${fmtBytes(net.tx)}${net.mobileTx == null ? "" : " (${fmtBytes(net.mobileTx)} ${str.mobile})"}"; size: 13; keyWidth: 110 }
+
+        Heading { label: str.battery }
+        Line { key: str.level; value: bat == null ? null : "${bat.level}% · ${str.word(bat.status)}${bat.plugged == null ? "" : " (" + str.word(bat.plugged) + ")"}"; size: 13; keyWidth: 110 }
+        Bar { pct: bat.level; cells: 24; tint: batColor; point: 12; padding: [114,0,0,0] }
+        if bat.temp != null {
+          Line { key: str.temperature; value: "${fixed(bat.temp, 1)}°C"; size: 13; keyWidth: 110 }
+        }
+        if bat.voltage != null {
+          Line { key: str.voltage; value: "${fixed(bat.voltage, 2)} V"; size: 13; keyWidth: 110 }
+        }
+        Line { key: str.health; value: bat.health == null ? str.unknown : str.word(bat.health); size: 13; keyWidth: 110 }
+        if bat.cycles != null {
+          Line { key: str.cycles; value: bat.cycles; size: 13; keyWidth: 110 }
+        }
+        if bat.technology != null {
+          Line { key: str.technology; value: bat.technology; size: 13; keyWidth: 110 }
+        }
+
+        Heading { label: str.launcher }
+        Line { key: str.version; value: sys.launcher; size: 13; keyWidth: 110 }
+        Line { key: str.theme; value: sys.theme ?? str.byDefault; size: 13; keyWidth: 110 }
+        Line { key: str.apps; value: sys.apps == null ? null : onAndroid ? str.androidApps(sys.apps) : str.appCount(sys.apps); size: 13; keyWidth: 110 }
+
+        Heading { label: "linux" }
+        if linux {
+          Line { key: "os"; value: lx.os; size: 13; keyWidth: 110 }
+          Line { key: str.packages; value: lx.pkgs == null ? null : "${lx.pkgs} (${lx.explicit} ${str.explicit})"; size: 13; keyWidth: 110 }
+          Line { key: "shell"; value: lx.shell; size: 13; keyWidth: 110 }
+          Line { key: str.upgraded; value: (lx.upgraded ?? "") == "" ? str.never : lx.upgraded; size: 13; keyWidth: 110 }
+          Row {
+            justify: end
+            Text { text: "[ $ fastfetch ↗ ]"; padding: [4,10]; font: mono; color: green; onTap: terminal("command -v fastfetch >/dev/null && fastfetch || echo 'fastfetch is not installed: pacman -S fastfetch'", "fastfetch") }
+          }
+        } else {
+          Text { text: str.notInstalled; style: small; color: muted }
+          Row {
+            justify: end
+            Button { text: str.installLinux; color: accent; onTap: launcher("linux") }
+          }
+        }
+      }
       Row {
-        gap: 16
+        fill: width
+        justify: end
         align: center
-        Logo { arch: linux; size: 72 }
-        Column {
-          gap: 6
-          weight: 1
-          Prompt { point: 16 }
-          Text { text: "omalauncher ${sys.launcher} · ${lower(sys.theme ?? str.byDefault)}"; style: small; color: muted; maxLines: 1 }
-          Palette { box: 18 }
-        }
-      }
-
-      Heading { label: onAndroid ? str.phone : str.device }
-      Line { key: "host"; value: dev == null ? null : "${dev.maker} ${dev.model}${sys.codename == null ? "" : " (${sys.codename})"}"; size: 13; keyWidth: 110 }
-      // Android's own facts: absent where the launcher is Linux.
-      if dev.android != null {
-        Line { key: "android"; value: "${dev.android} (sdk ${dev.sdk})"; size: 13; keyWidth: 110 }
-      }
-      if sys.patch != null {
-        Line { key: str.security; value: sys.patch; size: 13; keyWidth: 110 }
-      }
-      if sys.build != null {
-        Line { key: str.build; value: sys.build; size: 13; keyWidth: 110 }
-      }
-      Line { key: "kernel"; value: sys.kernel; size: 13; keyWidth: 110 }
-      Line { key: str.uptime; value: sys.uptime == null ? null : fmtDuration(sys.uptime); size: 13; keyWidth: 110 }
-      Line { key: str.locale; value: sys.locale == null ? null : "${sys.locale} · ${sys.timezone}"; size: 13; keyWidth: 110 }
-
-      Heading { label: str.hardware }
-      Line { key: "cpu"; value: sys.cpu == null ? null : trim("${sys.cpu.maker} ${sys.cpu.soc == "" ? sys.cpu.hardware : sys.cpu.soc}"); size: 13; keyWidth: 110 }
-      Line { key: str.cores; value: sys.cpu == null ? null : "${sys.cpu.cores} · ${sys.cpu.abi}${!sys.cpu.maxMhz ? "" : str.upTo(fixed(sys.cpu.maxMhz / 1000, 2))}"; size: 13; keyWidth: 110 }
-      Line { key: str.display; value: shown.width == null ? null : "${shown.width}x${shown.height} @ ${shown.hz}Hz${shown.dpi == null ? "" : " · ${shown.dpi} dpi"}"; size: 13; keyWidth: 110 }
-      Meter { label: str.memory; used: mem.used; total: mem.total; tint: round(mem.used / mem.total * 100) > 85 ? red : accent }
-      Meter { label: str.storage; used: disk.used; total: disk.total; tint: round(disk.used / disk.total * 100) > 90 ? red : accent }
-
-      Heading { label: str.network }
-      Line { key: str.speed; value: down == null ? null : "↓ ${fmtBytes(down)}/s · ↑ ${fmtBytes(up)}/s"; size: 13; keyWidth: 110 }
-      Line { key: str.received; value: net.rx == null ? null : "${fmtBytes(net.rx)}${net.mobileRx == null ? "" : " (${fmtBytes(net.mobileRx)} ${str.mobile})"}"; size: 13; keyWidth: 110 }
-      Line { key: str.sent; value: net.tx == null ? null : "${fmtBytes(net.tx)}${net.mobileTx == null ? "" : " (${fmtBytes(net.mobileTx)} ${str.mobile})"}"; size: 13; keyWidth: 110 }
-
-      Heading { label: str.battery }
-      Line { key: str.level; value: bat == null ? null : "${bat.level}% · ${str.word(bat.status)}${bat.plugged == null ? "" : " (" + str.word(bat.plugged) + ")"}"; size: 13; keyWidth: 110 }
-      Bar { pct: bat.level; cells: 24; tint: batColor; point: 12; padding: [114,0,0,0] }
-      if bat.temp != null {
-        Line { key: str.temperature; value: "${fixed(bat.temp, 1)}°C"; size: 13; keyWidth: 110 }
-      }
-      if bat.voltage != null {
-        Line { key: str.voltage; value: "${fixed(bat.voltage, 2)} V"; size: 13; keyWidth: 110 }
-      }
-      Line { key: str.health; value: bat.health == null ? str.unknown : str.word(bat.health); size: 13; keyWidth: 110 }
-      if bat.cycles != null {
-        Line { key: str.cycles; value: bat.cycles; size: 13; keyWidth: 110 }
-      }
-      if bat.technology != null {
-        Line { key: str.technology; value: bat.technology; size: 13; keyWidth: 110 }
-      }
-
-      Heading { label: str.launcher }
-      Line { key: str.version; value: sys.launcher; size: 13; keyWidth: 110 }
-      Line { key: str.theme; value: sys.theme ?? str.byDefault; size: 13; keyWidth: 110 }
-      Line { key: str.apps; value: sys.apps == null ? null : onAndroid ? str.androidApps(sys.apps) : str.appCount(sys.apps); size: 13; keyWidth: 110 }
-
-      Heading { label: "linux" }
-      if linux {
-        Line { key: "os"; value: lx.os; size: 13; keyWidth: 110 }
-        Line { key: str.packages; value: lx.pkgs == null ? null : "${lx.pkgs} (${lx.explicit} ${str.explicit})"; size: 13; keyWidth: 110 }
-        Line { key: "shell"; value: lx.shell; size: 13; keyWidth: 110 }
-        Line { key: str.upgraded; value: (lx.upgraded ?? "") == "" ? str.never : lx.upgraded; size: 13; keyWidth: 110 }
-        Row {
-          justify: end
-          Text { text: "[ $ fastfetch ↗ ]"; padding: [4,10]; font: mono; color: green; onTap: terminal("command -v fastfetch >/dev/null && fastfetch || echo 'fastfetch is not installed: pacman -S fastfetch'", "fastfetch") }
-        }
-      } else {
-        Text { text: str.notInstalled; style: small; color: muted }
-        Row {
-          justify: end
-          Button { text: str.installLinux; color: accent; onTap: launcher("linux") }
+        height: 32
+        Text {
+          spans: [{text: "github.com/", color: muted}, {text: "Luciy90 ↗", color: accent}]
+          font: mono
+          fontSize: 12
+          padding: [4,7]
+          onTap: url("https://github.com/Luciy90")
         }
       }
     }
