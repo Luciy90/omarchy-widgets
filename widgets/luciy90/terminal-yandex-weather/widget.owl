@@ -1955,196 +1955,214 @@ if __name__ == "__main__":
   screen {
     title: "$ yandex weather"
     Column {
-      scroll: true
-      gap: 9
-      // Where: the picked place or "located by IP", and the picker.
-      Row {
-        gap: 8
-        align: center
-        Text { text: ">"; fontSize: 18; color: green; width: 22; align: center }
-        Column {
-          gap: 0
-          weight: 1
-          Text { text: place == "" ? "…" : place; style: body; maxLines: 1 }
-          Text { text: loc.name == null ? str.located : str.picked(loc.lat, loc.lon); style: label; color: muted; maxLines: 1 }
-        }
-        Text { text: "[ ${picking ? str.done : str.change} ]"; font: mono; padding: [4,10]; color: green; onTap: { picking = !picking; found = "" } }
-      }
-      if picking {
-        Column {
-          gap: 8
-          Input {
-            placeholder: str.search
-            onSubmit: { found = "searching"; found = run("python3 -c ${sh(script)} --search ${sh(value)}") }
-          }
-          if found == "searching" {
-            Text { text: str.searching; style: small; color: muted }
-          } else if found != "" && len(results) == 0 {
-            Text { text: str.nothing; style: small; color: muted }
-          }
-          for r in results key "${r.lat},${r.lon}" {
-            Row {
-              gap: 8
-              align: center
-              padding: [10, 8]
-              border: 1
-              borderColor: alpha(muted, 0.3)
-              onTap: { loc = r; recent = flatten([[r], recent.filter(x => x.name != r.name)]).take(5); picking = false; found = "" }
-              Column {
-                gap: 0
-                weight: 1
-                Text { text: r.name; style: body; maxLines: 1 }
-                Text { text: r.region; style: label; color: muted; maxLines: 1 }
-              }
-            }
-          }
-          Text { text: str.quick; style: label; color: accent }
-          Flow {
-            gap: 8
-            Button { text: str.here; color: loc.name == null ? accent : muted; onTap: { loc = {}; picking = false; found = "" } }
-            for r in recent key r.name {
-              Button { text: lower(r.name); color: loc.name == r.name ? accent : muted; onTap: { loc = r; picking = false; found = "" } }
-            }
-          }
-        }
-      }
-      Rule { label: syncLabel; tint: wx == null ? muted : cur == null ? red : green }
-      if cur == null {
-        Text { text: wx == null ? str.loading : "${str.offline}${wx.err ? ": " + last(lines(wx.err)) : ""}"; style: body; color: muted }
-      } else {
-        // Now.
+      fill: true
+      gap: 0
+      Column {
+        weight: 1
+        scroll: true
+        gap: 9
+        // Where: the picked place or "located by IP", and the picker.
         Row {
-          gap: 16
+          gap: 8
           align: center
-          SkyArt { width: 134; large: true }
+          Text { text: ">"; fontSize: 18; color: green; width: 22; align: center }
           Column {
             gap: 0
             weight: 1
-            Text { text: "${cur.temp}°C"; fontSize: 44; color: frost; maxLines: 1 }
-            Text { text: str.sky(cur.code, cur.cond); style: body; maxLines: 2 }
+            Text { text: place == "" ? "…" : place; style: body; maxLines: 1 }
+            Text { text: loc.name == null ? str.located : str.picked(loc.lat, loc.lon); style: label; color: muted; maxLines: 1 }
           }
+          Text { text: "[ ${picking ? str.done : str.change} ]"; font: mono; padding: [4,10]; color: green; onTap: { picking = !picking; found = "" } }
         }
-        Text {
-          text: "${str.feels(cur.feels)} · ↑${day.max}° ↓${day.min}°${cur.yesterday != null ? " · " + str.yesterday(cur.yesterday) : ""}"
-          style: small
-          color: muted
-        }
-        if cur.note {
-          Text { text: lower(cur.note); style: small; color: rainSoon >= 30 ? blue : muted }
-        }
-        Rule { label: "stats" }
-        Grid {
-          columns: 2
-          gap: 8
-          Stat { glyph: ">>"; label: str.wind(str.dir(cur.windDir ?? "")); value: str.gusts(cur.wind, cur.gust); tint: cyan }
-          Stat { glyph: "%%"; label: str.humidity; value: "${cur.humidity}%"; tint: blue }
-          Stat { glyph: "//"; label: str.rain12; value: "${rainSoon}%"; tint: blue }
-          Stat { glyph: "**"; label: str.uv; value: "${uv} ${str.uvText(uv, day.uvText ?? "")}"; tint: uv >= 6 ? red : uv >= 3 ? yellow : green }
-          Stat { glyph: "=="; label: str.pressure; value: "${cur.pressure} ${str.mmHg}" }
-          if cur.water != null {
-            Stat { glyph: "~~"; label: str.water; value: "${cur.water}°"; tint: cyan }
-          } else {
-            Stat { glyph: ".."; label: str.visibility; value: "${round(cur.visibility / 1000)} ${str.km}" }
-          }
-        }
-        Rule { label: "24h" }
-        // The next 24 hours: time, icon and rain chance per step, with the temperature curve under them.
-        Text { text: "$ " + str.next24; style: label; color: accent }
-        Column {
-          gap: 4
-          Row {
-            gap: 0
-            for s, i in steps key s.time {
-              Column {
-                gap: 2
-                weight: 1
-                align: center
-                Text { text: i == 0 ? str.now : s.label; style: label; color: muted; align: center }
-                let level = topTemp == bottomTemp ? 3 : round(7 * (s.temp - bottomTemp) / max(1, topTemp - bottomTemp))
-                let filled = ceil(s.rain / 25)
-                let hue = s.temp < 0 ? blue : s.temp < 10 ? cyan : s.temp < 27 ? green : orange
-                Mark { k: s.code; dark: num(s.label) < sunHours[0] || num(s.label) >= sunHours[1] }
-                Text { text: "${s.temp}°"; color: hue; font: mono; fontSize: 12; align: center }
-                Text { text: pad("", 2, sub(levels, level, level + 1)); font: mono; fontSize: 14; maxLines: 1; align: center; color: hue }
-                Text { text: "${s.rain}%"; font: mono; fontSize: 10; align: center; color: s.rain >= 30 ? blue : muted }
-                Text { spans: ["[", {text: sub("####", 0, filled), color: blue}, sub("....", filled, 4), "]"]; font: mono; color: muted; fontSize: 9; align: center; maxLines: 1 }
-              }
-            }
-          }
-        }
-        Rule { label: "10d" }
-        // Ten days: icon and the day's low to high on a shared scale; tap one for morning to night.
-        Text { text: "$ " + str.tenDays; style: label; color: accent }
-        for d, i in w.days key d.title {
+        if picking {
           Column {
-            gap: 6
-            onTap: openDay = openDay == i ? -1 : i
-            Row {
-              gap: 8
-              align: center
-              DayName { title: d.title; i: i; width: 72 }
-              Mark { k: d.code; width: 26 }
-              Text { text: "${d.min}°"; style: small; color: muted; width: 36; align: end; maxLines: 1 }
-              let span = max(highest - lowest, 1)
-              let startPos = round((d.min - lowest) / span * 11)
-              let endPos = round((d.max - lowest) / span * 11)
-              Text {
-                weight: 1
-                font: mono
-                fontSize: 11
-                align: center
-                color: muted
-                maxLines: 1
-                spans: [sub("············", 0, startPos), {text: sub("━━━━━━━━━━━━", startPos, endPos + 1), color: accent}, sub("············", endPos + 1, 12)]
-              }
-              Text { text: "${d.max}°"; color: d.max < 0 ? blue : d.max < 10 ? cyan : d.max < 27 ? green : orange; style: small; width: 36; maxLines: 1 }
+            gap: 8
+            Input {
+              placeholder: str.search
+              onSubmit: { found = "searching"; found = run("python3 -c ${sh(script)} --search ${sh(value)}") }
             }
-            if openDay == i {
-              Column {
-                gap: 6
-                padding: [8, 8]
+            if found == "searching" {
+              Text { text: str.searching; style: small; color: muted }
+            } else if found != "" && len(results) == 0 {
+              Text { text: str.nothing; style: small; color: muted }
+            }
+            for r in results key "${r.lat},${r.lon}" {
+              Row {
+                gap: 8
+                align: center
+                padding: [10, 8]
                 border: 1
                 borderColor: alpha(muted, 0.3)
-                Row {
-                  gap: 4
-                  for p in d.parts key p.part {
-                    Column {
-                      gap: 0
-                      weight: 1
-                      align: center
-                      Text { text: str.part(p.part); style: label; color: muted; align: center }
-                      Mark { k: p.code; dark: p.part == "night" }
-                      Text { text: "${p.temp}°"; color: p.temp < 0 ? blue : p.temp < 10 ? cyan : p.temp < 27 ? green : orange; style: body; align: center }
-                      Text { text: str.feels(p.feels); style: label; color: muted; align: center; maxLines: 1 }
-                      Text { text: "${p.wind} ${str.ms} ${str.dir(p.dir ?? "")}"; style: label; color: muted; align: center; maxLines: 1 }
-                    }
-                  }
+                onTap: { loc = r; recent = flatten([[r], recent.filter(x => x.name != r.name)]).take(5); picking = false; found = "" }
+                Column {
+                  gap: 0
+                  weight: 1
+                  Text { text: r.name; style: body; maxLines: 1 }
+                  Text { text: r.region; style: label; color: muted; maxLines: 1 }
                 }
-                Text {
-                  text: "${str.sky(d.code, d.cond)} · ${str.sun(d.sunrise, d.sunset)} · ${str.uvShort} ${d.uv}${d.water != null ? " · " + str.waterT(d.water) : ""}"
-                  style: small
-                  color: muted
-                }
+              }
+            }
+            Text { text: str.quick; style: label; color: accent }
+            Flow {
+              gap: 8
+              Button { text: str.here; color: loc.name == null ? accent : muted; onTap: { loc = {}; picking = false; found = "" } }
+              for r in recent key r.name {
+                Button { text: lower(r.name); color: loc.name == r.name ? accent : muted; onTap: { loc = r; picking = false; found = "" } }
               }
             }
           }
         }
-        Rule { label: "sun / moon" }
-        // Sun and moon.
-        Row {
-          gap: 8
-          Stat { glyph: "/\\"; label: str.sunrise; value: day.sunrise; tint: yellow; weight: 1 }
-          Stat { glyph: "\\/"; label: str.sunset; value: day.sunset; tint: orange; weight: 1 }
+        Rule { label: syncLabel; tint: wx == null ? muted : cur == null ? red : green }
+        if cur == null {
+          Text { text: wx == null ? str.loading : "${str.offline}${wx.err ? ": " + last(lines(wx.err)) : ""}"; style: body; color: muted }
+        } else {
+          // Now.
+          Row {
+            gap: 16
+            align: center
+            SkyArt { width: 134; large: true }
+            Column {
+              gap: 0
+              weight: 1
+              Text { text: "${cur.temp}°C"; fontSize: 44; color: frost; maxLines: 1 }
+              Text { text: str.sky(cur.code, cur.cond); style: body; maxLines: 2 }
+            }
+          }
+          Text {
+            text: "${str.feels(cur.feels)} · ↑${day.max}° ↓${day.min}°${cur.yesterday != null ? " · " + str.yesterday(cur.yesterday) : ""}"
+            style: small
+            color: muted
+          }
+          if cur.note {
+            Text { text: lower(cur.note); style: small; color: rainSoon >= 30 ? blue : muted }
+          }
+          Rule { label: "stats" }
+          Grid {
+            columns: 2
+            gap: 8
+            Stat { glyph: ">>"; label: str.wind(str.dir(cur.windDir ?? "")); value: str.gusts(cur.wind, cur.gust); tint: cyan }
+            Stat { glyph: "%%"; label: str.humidity; value: "${cur.humidity}%"; tint: blue }
+            Stat { glyph: "//"; label: str.rain12; value: "${rainSoon}%"; tint: blue }
+            Stat { glyph: "**"; label: str.uv; value: "${uv} ${str.uvText(uv, day.uvText ?? "")}"; tint: uv >= 6 ? red : uv >= 3 ? yellow : green }
+            Stat { glyph: "=="; label: str.pressure; value: "${cur.pressure} ${str.mmHg}" }
+            if cur.water != null {
+              Stat { glyph: "~~"; label: str.water; value: "${cur.water}°"; tint: cyan }
+            } else {
+              Stat { glyph: ".."; label: str.visibility; value: "${round(cur.visibility / 1000)} ${str.km}" }
+            }
+          }
+          Rule { label: "24h" }
+          // The next 24 hours: time, icon and rain chance per step, with the temperature curve under them.
+          Text { text: "$ " + str.next24; style: label; color: accent }
+          Column {
+            gap: 4
+            Row {
+              gap: 0
+              for s, i in steps key s.time {
+                Column {
+                  gap: 2
+                  weight: 1
+                  align: center
+                  Text { text: i == 0 ? str.now : s.label; style: label; color: muted; align: center }
+                  let level = topTemp == bottomTemp ? 3 : round(7 * (s.temp - bottomTemp) / max(1, topTemp - bottomTemp))
+                  let filled = ceil(s.rain / 25)
+                  let hue = s.temp < 0 ? blue : s.temp < 10 ? cyan : s.temp < 27 ? green : orange
+                  Mark { k: s.code; dark: num(s.label) < sunHours[0] || num(s.label) >= sunHours[1] }
+                  Text { text: "${s.temp}°"; color: hue; font: mono; fontSize: 12; align: center }
+                  Text { text: pad("", 2, sub(levels, level, level + 1)); font: mono; fontSize: 14; maxLines: 1; align: center; color: hue }
+                  Text { text: "${s.rain}%"; font: mono; fontSize: 10; align: center; color: s.rain >= 30 ? blue : muted }
+                  Text { spans: ["[", {text: sub("####", 0, filled), color: blue}, sub("....", filled, 4), "]"]; font: mono; color: muted; fontSize: 9; align: center; maxLines: 1 }
+                }
+              }
+            }
+          }
+          Rule { label: "10d" }
+          // Ten days: icon and the day's low to high on a shared scale; tap one for morning to night.
+          Text { text: "$ " + str.tenDays; style: label; color: accent }
+          for d, i in w.days key d.title {
+            Column {
+              gap: 6
+              onTap: openDay = openDay == i ? -1 : i
+              Row {
+                gap: 8
+                align: center
+                DayName { title: d.title; i: i; width: 72 }
+                Mark { k: d.code; width: 26 }
+                Text { text: "${d.min}°"; style: small; color: muted; width: 36; align: end; maxLines: 1 }
+                let span = max(highest - lowest, 1)
+                let startPos = round((d.min - lowest) / span * 11)
+                let endPos = round((d.max - lowest) / span * 11)
+                Text {
+                  weight: 1
+                  font: mono
+                  fontSize: 11
+                  align: center
+                  color: muted
+                  maxLines: 1
+                  spans: [sub("············", 0, startPos), {text: sub("━━━━━━━━━━━━", startPos, endPos + 1), color: accent}, sub("············", endPos + 1, 12)]
+                }
+                Text { text: "${d.max}°"; color: d.max < 0 ? blue : d.max < 10 ? cyan : d.max < 27 ? green : orange; style: small; width: 36; maxLines: 1 }
+              }
+              if openDay == i {
+                Column {
+                  gap: 6
+                  padding: [8, 8]
+                  border: 1
+                  borderColor: alpha(muted, 0.3)
+                  Row {
+                    gap: 4
+                    for p in d.parts key p.part {
+                      Column {
+                        gap: 0
+                        weight: 1
+                        align: center
+                        Text { text: str.part(p.part); style: label; color: muted; align: center }
+                        Mark { k: p.code; dark: p.part == "night" }
+                        Text { text: "${p.temp}°"; color: p.temp < 0 ? blue : p.temp < 10 ? cyan : p.temp < 27 ? green : orange; style: body; align: center }
+                        Text { text: str.feels(p.feels); style: label; color: muted; align: center; maxLines: 1 }
+                        Text { text: "${p.wind} ${str.ms} ${str.dir(p.dir ?? "")}"; style: label; color: muted; align: center; maxLines: 1 }
+                      }
+                    }
+                  }
+                  Text {
+                    text: "${str.sky(d.code, d.cond)} · ${str.sun(d.sunrise, d.sunset)} · ${str.uvShort} ${d.uv}${d.water != null ? " · " + str.waterT(d.water) : ""}"
+                    style: small
+                    color: muted
+                  }
+                }
+              }
+            }
+          }
+          Rule { label: "sun / moon" }
+          // Sun and moon.
+          Row {
+            gap: 8
+            Stat { glyph: "/\\"; label: str.sunrise; value: day.sunrise; tint: yellow; weight: 1 }
+            Stat { glyph: "\\/"; label: str.sunset; value: day.sunset; tint: orange; weight: 1 }
+          }
+          Stat {
+            glyph: "()"
+            label: str.dayLength(day.daylight)
+            value: day.moon == null ? "…" : str.moon(day.moon)
+            tint: foreground
+          }
+          Row {
+            justify: end
+            Button { text: str.open; color: muted; onTap: url(w.url) }
+          }
         }
-        Stat {
-          glyph: "()"
-          label: str.dayLength(day.daylight)
-          value: day.moon == null ? "…" : str.moon(day.moon)
-          tint: foreground
-        }
-        Row {
-          justify: end
-          Button { text: str.open; color: muted; onTap: url(w.url) }
+      }
+      Row {
+        fill: width
+        justify: end
+        align: center
+        height: 32
+        Text {
+          spans: [{text: "github.com/", color: muted}, {text: "Luciy90 ↗", color: accent}]
+          font: mono
+          fontSize: 12
+          padding: [4,7]
+          onTap: url("https://github.com/Luciy90")
         }
       }
     }
