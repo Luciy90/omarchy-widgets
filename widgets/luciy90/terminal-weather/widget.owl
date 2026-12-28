@@ -1,32 +1,28 @@
-widget "terminal yandex weather" {
+widget "terminal weather" {
   size: 3x3
   minSize: 3x2
-  meta { description: "Animated ASCII weather from Yandex with 20 presets, an hourly chart and a 10-day forecast. Tap to pick a city or use IP-based weather."; version: "1.0.0"; license: "MIT"; category: "world"; owl: 19 }
-  // Adapted from sougstron/yandex-weather v1.1.1 (MIT). See the repository LICENSE.
-  requires { pacman: ["python"] }
-  // The widget's own text. Conditions, the place and Yandex's notes come from the page in English;
-  // other languages name the condition by its weather code.
+  meta { description: "Animated ASCII weather from Open-Meteo, wttr.in or Yandex. Pick a city or use approximate location. Tap for hourly and daily forecasts."; version: "2.1.0"; license: "MIT"; category: "world"; owl: 19 }
+  requires { pacman: ["python", "tzdata", "ca-certificates"] }
   strings {
     en {
-      loading: "weather…"; offline: "yandex weather offline"; located: "located by ip"; picked: (lat, lon) => "picked · ${lat}, ${lon}"
+      loading: "weather…"; offline: "terminal weather offline"; picked: (lat, lon) => "picked · ${lat}, ${lon}"
       done: "done"; change: "change"; search: "search a city…"; searching: "searching…"; nothing: "nothing found"; quick: "quick picks"; here: "◎ my location"
       feels: t => "feels ${t}°"; yesterday: t => "yesterday ${t}°"; wind: d => "wind ${d}"; gusts: (v, g) => "${v} m/s · gusts ${g}"; ms: "m/s"
       humidity: "humidity"; rain12: "rain next 12h"; uv: "uv index"; uvShort: "uv"; pressure: "pressure"; mmHg: "mmHg"; water: "water"; visibility: "visibility"; km: "km"
       next24: "next 24 hours"; now: "now"; tenDays: "10 days · tap a day for details"; today: "today"; tomorrow: "tomorrow"
       sun: (a, b) => "sun ${a}–${b}"; waterT: t => "water ${t}°"; sunrise: "sunrise"; sunset: "sunset"; dayLength: d => "moon · day length ${d}"
       // The month, and the month and year, under the weekday as fmtTime patterns: Russian and Ukrainian take LLLL.
-      month: "MMMM"; monthYear: "MMMM yyyy"; open: "open yandex weather ↗"
-      // Yandex's own words, as the page gives them.
+      month: "MMMM"; monthYear: "MMMM yyyy"
       sky: (code, desc) => lower(desc); uvText: (uv, text) => text; dir: d => d; part: p => p; moon: m => m
     }
     id {
-      loading: "cuaca…"; offline: "yandex weather offline"; located: "lokasi dari ip"; picked: (lat, lon) => "dipilih · ${lat}, ${lon}"
+      loading: "cuaca…"; offline: "terminal weather offline"; picked: (lat, lon) => "dipilih · ${lat}, ${lon}"
       done: "selesai"; change: "ganti"; search: "cari kota…"; searching: "mencari…"; nothing: "tidak ditemukan"; quick: "pilihan cepat"; here: "◎ lokasi saya"
       feels: t => "terasa ${t}°"; yesterday: t => "kemarin ${t}°"; wind: d => "angin ${d}"; gusts: (v, g) => "${v} m/s · embusan ${g}"; ms: "m/s"
       humidity: "kelembapan"; rain12: "hujan 12 jam"; uv: "indeks uv"; uvShort: "uv"; pressure: "tekanan"; mmHg: "mmHg"; water: "air"; visibility: "jarak pandang"; km: "km"
       next24: "24 jam ke depan"; now: "kini"; tenDays: "10 hari · ketuk hari untuk detail"; today: "hari ini"; tomorrow: "besok"
       sun: (a, b) => "matahari ${a}–${b}"; waterT: t => "air ${t}°"; sunrise: "terbit"; sunset: "terbenam"; dayLength: d => "bulan · lama siang ${d}"
-      month: "MMMM"; monthYear: "MMMM yyyy"; open: "buka yandex weather ↗"
+      month: "MMMM"; monthYear: "MMMM yyyy"
       sky: (code, desc) => get({
         "113": "cerah", "116": "cerah berawan", "119": "berawan", "122": "mendung", "143": "kabut tipis",
         "230": "badai salju", "248": "kabut", "266": "gerimis ringan", "296": "hujan ringan", "302": "hujan sedang",
@@ -42,13 +38,13 @@ widget "terminal yandex weather" {
       }, m, m)
     }
     es {
-      loading: "clima…"; offline: "yandex weather sin conexión"; located: "ubicado por ip"; picked: (lat, lon) => "elegido · ${lat}, ${lon}"
+      loading: "clima…"; offline: "terminal weather sin conexión"; picked: (lat, lon) => "elegido · ${lat}, ${lon}"
       done: "listo"; change: "cambiar"; search: "buscar una ciudad…"; searching: "buscando…"; nothing: "sin resultados"; quick: "accesos rápidos"; here: "◎ mi ubicación"
       feels: t => "sensación ${t}°"; yesterday: t => "ayer ${t}°"; wind: d => "viento ${d}"; gusts: (v, g) => "${v} m/s · ráfagas ${g}"; ms: "m/s"
       humidity: "humedad"; rain12: "lluvia próx. 12 h"; uv: "índice uv"; uvShort: "uv"; pressure: "presión"; mmHg: "mmHg"; water: "agua"; visibility: "visibilidad"; km: "km"
       next24: "próximas 24 horas"; now: "ahora"; tenDays: "10 días · toca un día para ver más"; today: "hoy"; tomorrow: "mañana"
       sun: (a, b) => "sol ${a}–${b}"; waterT: t => "agua ${t}°"; sunrise: "amanecer"; sunset: "atardecer"; dayLength: d => "luna · duración del día ${d}"
-      month: "MMMM"; monthYear: "MMMM yyyy"; open: "abrir yandex weather ↗"
+      month: "MMMM"; monthYear: "MMMM yyyy"
       sky: (code, desc) => get({
         "113": "despejado", "116": "parcialmente nublado", "119": "nublado", "122": "cubierto", "143": "neblina",
         "230": "ventisca", "248": "niebla", "266": "llovizna ligera", "296": "lluvia ligera", "302": "lluvia moderada",
@@ -64,13 +60,13 @@ widget "terminal yandex weather" {
       }, m, m)
     }
     pt {
-      loading: "clima…"; offline: "yandex weather offline"; located: "localizado por ip"; picked: (lat, lon) => "escolhido · ${lat}, ${lon}"
+      loading: "clima…"; offline: "terminal weather offline"; picked: (lat, lon) => "escolhido · ${lat}, ${lon}"
       done: "pronto"; change: "trocar"; search: "buscar uma cidade…"; searching: "buscando…"; nothing: "nada encontrado"; quick: "atalhos"; here: "◎ minha localização"
       feels: t => "sensação ${t}°"; yesterday: t => "ontem ${t}°"; wind: d => "vento ${d}"; gusts: (v, g) => "${v} m/s · rajadas ${g}"; ms: "m/s"
       humidity: "umidade"; rain12: "chuva próx. 12 h"; uv: "índice uv"; uvShort: "uv"; pressure: "pressão"; mmHg: "mmHg"; water: "água"; visibility: "visibilidade"; km: "km"
       next24: "próximas 24 horas"; now: "agora"; tenDays: "10 dias · toque num dia para detalhes"; today: "hoje"; tomorrow: "amanhã"
       sun: (a, b) => "sol ${a}–${b}"; waterT: t => "água ${t}°"; sunrise: "nascer do sol"; sunset: "pôr do sol"; dayLength: d => "lua · duração do dia ${d}"
-      month: "MMMM"; monthYear: "MMMM yyyy"; open: "abrir yandex weather ↗"
+      month: "MMMM"; monthYear: "MMMM yyyy"
       sky: (code, desc) => get({
         "113": "céu limpo", "116": "parcialmente nublado", "119": "nublado", "122": "encoberto", "143": "névoa",
         "230": "nevasca", "248": "neblina", "266": "garoa fraca", "296": "chuva fraca", "302": "chuva moderada",
@@ -86,13 +82,13 @@ widget "terminal yandex weather" {
       }, m, m)
     }
     de {
-      loading: "wetter…"; offline: "yandex weather offline"; located: "per ip geortet"; picked: (lat, lon) => "gewählt · ${lat}, ${lon}"
+      loading: "wetter…"; offline: "terminal weather offline"; picked: (lat, lon) => "gewählt · ${lat}, ${lon}"
       done: "fertig"; change: "ändern"; search: "stadt suchen…"; searching: "suche…"; nothing: "nichts gefunden"; quick: "schnellwahl"; here: "◎ mein standort"
       feels: t => "gefühlt ${t}°"; yesterday: t => "gestern ${t}°"; wind: d => "wind ${d}"; gusts: (v, g) => "${v} m/s · böen ${g}"; ms: "m/s"
       humidity: "luftfeuchte"; rain12: "regen in 12 h"; uv: "uv-index"; uvShort: "uv"; pressure: "luftdruck"; mmHg: "mmHg"; water: "wasser"; visibility: "sichtweite"; km: "km"
       next24: "nächste 24 stunden"; now: "jetzt"; tenDays: "10 tage · tipp auf einen tag für details"; today: "heute"; tomorrow: "morgen"
       sun: (a, b) => "sonne ${a}–${b}"; waterT: t => "wasser ${t}°"; sunrise: "aufgang"; sunset: "untergang"; dayLength: d => "mond · tageslänge ${d}"
-      month: "MMMM"; monthYear: "MMMM yyyy"; open: "yandex weather öffnen ↗"
+      month: "MMMM"; monthYear: "MMMM yyyy"
       sky: (code, desc) => get({
         "113": "klar", "116": "teils bewölkt", "119": "bewölkt", "122": "bedeckt", "143": "dunst",
         "230": "schneesturm", "248": "nebel", "266": "leichter niesel", "296": "leichter regen",
@@ -109,13 +105,13 @@ widget "terminal yandex weather" {
       }, m, m)
     }
     zh {
-      loading: "天气…"; offline: "无法获取 yandex weather"; located: "按 IP 定位"; picked: (lat, lon) => "已选 · ${lat}, ${lon}"
+      loading: "天气…"; offline: "无法获取 terminal weather"; picked: (lat, lon) => "已选 · ${lat}, ${lon}"
       done: "完成"; change: "更改"; search: "搜索城市…"; searching: "搜索中…"; nothing: "未找到"; quick: "快速选择"; here: "◎ 我的位置"
       feels: t => "体感 ${t}°"; yesterday: t => "昨天 ${t}°"; wind: d => d == "" ? "风向" : "${d}风"; gusts: (v, g) => "${v} m/s · 阵风 ${g}"; ms: "m/s"
       humidity: "湿度"; rain12: "12 小时降水"; uv: "紫外线指数"; uvShort: "紫外线"; pressure: "气压"; mmHg: "mmHg"; water: "水温"; visibility: "能见度"; km: "km"
       next24: "未来 24 小时"; now: "现在"; tenDays: "10 天 · 点按某天查看详情"; today: "今天"; tomorrow: "明天"
       sun: (a, b) => "日照 ${a}–${b}"; waterT: t => "水温 ${t}°"; sunrise: "日出"; sunset: "日落"; dayLength: d => "月亮 · 白昼时长 ${d}"
-      month: "MMMM"; monthYear: "yyyy年M月"; open: "打开 yandex weather ↗"
+      month: "MMMM"; monthYear: "yyyy年M月"
       sky: (code, desc) => get({
         "113": "晴", "116": "局部多云", "119": "多云", "122": "阴", "143": "薄雾", "230": "暴风雪", "248": "雾", "266": "小毛毛雨",
         "296": "小雨", "302": "中雨", "308": "大雨", "317": "小雨夹雪", "326": "小雪", "332": "中雪", "338": "大雪", "350": "冰粒",
@@ -130,13 +126,13 @@ widget "terminal yandex weather" {
       }, m, m)
     }
     ru {
-      loading: "погода…"; offline: "yandex weather офлайн"; located: "определено по ip"; picked: (lat, lon) => "выбрано · ${lat}, ${lon}"
+      loading: "погода…"; offline: "terminal weather офлайн"; picked: (lat, lon) => "выбрано · ${lat}, ${lon}"
       done: "готово"; change: "сменить"; search: "найти город…"; searching: "поиск…"; nothing: "ничего не найдено"; quick: "быстрый выбор"; here: "◎ моё местоположение"
       feels: t => "ощущается ${t}°"; yesterday: t => "вчера ${t}°"; wind: d => "ветер ${d}"; gusts: (v, g) => "${v} м/с · порывы ${g}"; ms: "м/с"
-      humidity: "влажность"; rain12: "осадки за 12 ч"; uv: "уф-индекс"; uvShort: "уф"; pressure: "давление"; mmHg: "мм рт. ст."; water: "вода"; visibility: "видимость"; km: "км"
+      humidity: "влажность"; rain12: "осадки · макс. 12 ч"; uv: "уф-индекс"; uvShort: "уф"; pressure: "давление"; mmHg: "мм рт. ст."; water: "вода"; visibility: "видимость"; km: "км"
       next24: "ближайшие 24 часа"; now: "сейчас"; tenDays: "10 дней · нажмите на день для деталей"; today: "сегодня"; tomorrow: "завтра"
       sun: (a, b) => "солнце ${a}–${b}"; waterT: t => "вода ${t}°"; sunrise: "восход"; sunset: "закат"; dayLength: d => "луна · долгота дня ${d}"
-      month: "LLLL"; monthYear: "LLLL yyyy"; open: "открыть yandex weather ↗"
+      month: "LLLL"; monthYear: "LLLL yyyy"
       sky: (code, desc) => get({
         "113": "ясно", "116": "переменная облачность", "119": "облачно", "122": "пасмурно", "143": "дымка",
         "230": "метель", "248": "туман", "266": "слабая морось", "296": "небольшой дождь", "302": "умеренный дождь",
@@ -152,13 +148,13 @@ widget "terminal yandex weather" {
       }, m, m)
     }
     ja {
-      loading: "天気…"; offline: "yandex weather に接続できません"; located: "IP から推定"; picked: (lat, lon) => "選択済み · ${lat}, ${lon}"
+      loading: "天気…"; offline: "terminal weather に接続できません"; picked: (lat, lon) => "選択済み · ${lat}, ${lon}"
       done: "完了"; change: "変更"; search: "都市を検索…"; searching: "検索中…"; nothing: "見つかりません"; quick: "クイック選択"; here: "◎ 現在地"
       feels: t => "体感 ${t}°"; yesterday: t => "昨日 ${t}°"; wind: d => d == "" ? "風" : "${d}の風"; gusts: (v, g) => "${v} m/s · 最大瞬間 ${g}"; ms: "m/s"
       humidity: "湿度"; rain12: "12時間の降水"; uv: "UV 指数"; uvShort: "UV"; pressure: "気圧"; mmHg: "mmHg"; water: "水温"; visibility: "視程"; km: "km"
       next24: "今後 24 時間"; now: "現在"; tenDays: "10 日間 · タップで詳細"; today: "今日"; tomorrow: "明日"
       sun: (a, b) => "日照 ${a}–${b}"; waterT: t => "水温 ${t}°"; sunrise: "日の出"; sunset: "日の入り"; dayLength: d => "月 · 昼の長さ ${d}"
-      month: "MMMM"; monthYear: "yyyy年M月"; open: "yandex weather を開く ↗"
+      month: "MMMM"; monthYear: "yyyy年M月"
       sky: (code, desc) => get({
         "113": "晴れ", "116": "晴れ時々曇り", "119": "曇り", "122": "本曇り", "143": "もや", "230": "猛吹雪", "248": "霧", "266": "弱い霧雨",
         "296": "小雨", "302": "雨", "308": "強い雨", "317": "弱いみぞれ", "326": "小雪", "332": "雪", "338": "大雪", "350": "凍雨",
@@ -173,13 +169,13 @@ widget "terminal yandex weather" {
       }, m, m)
     }
     uk {
-      loading: "погода…"; offline: "yandex weather офлайн"; located: "визначено за ip"; picked: (lat, lon) => "вибрано · ${lat}, ${lon}"
+      loading: "погода…"; offline: "terminal weather офлайн"; picked: (lat, lon) => "вибрано · ${lat}, ${lon}"
       done: "готово"; change: "змінити"; search: "знайти місто…"; searching: "пошук…"; nothing: "нічого не знайдено"; quick: "швидкий вибір"; here: "◎ моє місцезнаходження"
       feels: t => "відчувається ${t}°"; yesterday: t => "учора ${t}°"; wind: d => "вітер ${d}"; gusts: (v, g) => "${v} м/с · пориви ${g}"; ms: "м/с"
       humidity: "вологість"; rain12: "опади за 12 год"; uv: "уф-індекс"; uvShort: "уф"; pressure: "тиск"; mmHg: "мм рт. ст."; water: "вода"; visibility: "видимість"; km: "км"
       next24: "найближчі 24 години"; now: "зараз"; tenDays: "10 днів · торкніться дня для деталей"; today: "сьогодні"; tomorrow: "завтра"
       sun: (a, b) => "сонце ${a}–${b}"; waterT: t => "вода ${t}°"; sunrise: "схід"; sunset: "захід"; dayLength: d => "місяць · тривалість дня ${d}"
-      month: "LLLL"; monthYear: "LLLL yyyy"; open: "відкрити yandex weather ↗"
+      month: "LLLL"; monthYear: "LLLL yyyy"
       sky: (code, desc) => get({
         "113": "ясно", "116": "мінлива хмарність", "119": "хмарно", "122": "похмуро", "143": "серпанок",
         "230": "хуртовина", "248": "туман", "266": "слабка мряка", "296": "невеликий дощ", "302": "помірний дощ",
@@ -195,13 +191,13 @@ widget "terminal yandex weather" {
       }, m, m)
     }
     fr {
-      loading: "météo…"; offline: "yandex weather hors ligne"; located: "localisé par ip"; picked: (lat, lon) => "choisi · ${lat}, ${lon}"
+      loading: "météo…"; offline: "terminal weather hors ligne"; picked: (lat, lon) => "choisi · ${lat}, ${lon}"
       done: "ok"; change: "changer"; search: "chercher une ville…"; searching: "recherche…"; nothing: "aucun résultat"; quick: "raccourcis"; here: "◎ ma position"
       feels: t => "ressenti ${t}°"; yesterday: t => "hier ${t}°"; wind: d => "vent ${d}"; gusts: (v, g) => "${v} m/s · rafales ${g}"; ms: "m/s"
       humidity: "humidité"; rain12: "pluie sur 12 h"; uv: "indice uv"; uvShort: "uv"; pressure: "pression"; mmHg: "mmHg"; water: "eau"; visibility: "visibilité"; km: "km"
       next24: "prochaines 24 heures"; now: "maint."; tenDays: "10 jours · touchez un jour pour les détails"; today: "auj."; tomorrow: "demain"
       sun: (a, b) => "soleil ${a}–${b}"; waterT: t => "eau ${t}°"; sunrise: "lever"; sunset: "coucher"; dayLength: d => "lune · durée du jour ${d}"
-      month: "MMMM"; monthYear: "MMMM yyyy"; open: "ouvrir yandex weather ↗"
+      month: "MMMM"; monthYear: "MMMM yyyy"
       sky: (code, desc) => get({
         "113": "dégagé", "116": "partiellement nuageux", "119": "nuageux", "122": "couvert", "143": "brume",
         "230": "blizzard", "248": "brouillard", "266": "bruine légère", "296": "pluie légère", "302": "pluie modérée",
@@ -217,13 +213,13 @@ widget "terminal yandex weather" {
       }, m, m)
     }
     tr {
-      loading: "hava durumu…"; offline: "yandex weather çevrimdışı"; located: "ip ile bulundu"; picked: (lat, lon) => "seçildi · ${lat}, ${lon}"
+      loading: "hava durumu…"; offline: "terminal weather çevrimdışı"; picked: (lat, lon) => "seçildi · ${lat}, ${lon}"
       done: "tamam"; change: "değiştir"; search: "şehir ara…"; searching: "aranıyor…"; nothing: "sonuç yok"; quick: "hızlı seçim"; here: "◎ konumum"
       feels: t => "hissedilen ${t}°"; yesterday: t => "dün ${t}°"; wind: d => "rüzgâr ${d}"; gusts: (v, g) => "${v} m/s · hamle ${g}"; ms: "m/s"
       humidity: "nem"; rain12: "12 saatte yağış"; uv: "uv indeksi"; uvShort: "uv"; pressure: "basınç"; mmHg: "mmHg"; water: "su"; visibility: "görüş"; km: "km"
       next24: "önümüzdeki 24 saat"; now: "şimdi"; tenDays: "10 gün · ayrıntı için bir güne dokun"; today: "bugün"; tomorrow: "yarın"
       sun: (a, b) => "güneş ${a}–${b}"; waterT: t => "su ${t}°"; sunrise: "gün doğumu"; sunset: "gün batımı"; dayLength: d => "ay · gün uzunluğu ${d}"
-      month: "MMMM"; monthYear: "MMMM yyyy"; open: "yandex weather’ı aç ↗"
+      month: "MMMM"; monthYear: "MMMM yyyy"
       sky: (code, desc) => get({
         "113": "açık", "116": "parçalı bulutlu", "119": "bulutlu", "122": "kapalı", "143": "pus", "230": "tipi",
         "248": "sis", "266": "hafif çisenti", "296": "hafif yağmur", "302": "orta yağmur", "308": "kuvvetli yağmur",
@@ -239,13 +235,13 @@ widget "terminal yandex weather" {
       }, m, m)
     }
     it {
-      loading: "meteo…"; offline: "yandex weather offline"; located: "posizione da ip"; picked: (lat, lon) => "scelto · ${lat}, ${lon}"
+      loading: "meteo…"; offline: "terminal weather offline"; picked: (lat, lon) => "scelto · ${lat}, ${lon}"
       done: "fatto"; change: "cambia"; search: "cerca una città…"; searching: "ricerca…"; nothing: "nessun risultato"; quick: "scelte rapide"; here: "◎ la mia posizione"
       feels: t => "percepita ${t}°"; yesterday: t => "ieri ${t}°"; wind: d => "vento ${d}"; gusts: (v, g) => "${v} m/s · raffiche ${g}"; ms: "m/s"
       humidity: "umidità"; rain12: "pioggia in 12 h"; uv: "indice uv"; uvShort: "uv"; pressure: "pressione"; mmHg: "mmHg"; water: "acqua"; visibility: "visibilità"; km: "km"
       next24: "prossime 24 ore"; now: "ora"; tenDays: "10 giorni · tocca un giorno per i dettagli"; today: "oggi"; tomorrow: "domani"
       sun: (a, b) => "sole ${a}–${b}"; waterT: t => "acqua ${t}°"; sunrise: "alba"; sunset: "tramonto"; dayLength: d => "luna · durata del giorno ${d}"
-      month: "MMMM"; monthYear: "MMMM yyyy"; open: "apri yandex weather ↗"
+      month: "MMMM"; monthYear: "MMMM yyyy"
       sky: (code, desc) => get({
         "113": "sereno", "116": "parzialmente nuvoloso", "119": "nuvoloso", "122": "coperto", "143": "foschia",
         "230": "bufera di neve", "248": "nebbia", "266": "pioviggine debole", "296": "pioggia debole",
@@ -269,32 +265,167 @@ widget "terminal yandex weather" {
   // Two rows only: the date goes. A narrow tile keeps the sky's name and the next days.
   let low = tileHeight != null && tileHeight < 150
   let narrow = tileWidth != null && tileWidth < 170
-  // {name, lat, lon} of a picked place; empty means wherever Yandex locates you by IP.
+  state provider = "meteo" persist
+  state hiddenProviders = [] persist
+  state editProviders = false
+  let providers = [{id: "meteo", name: "Open-Meteo"}, {id: "wttr", name: "wttr.in"}, {id: "yandex", name: "Yandex"}]
+  let visibleProviders = providers.filter(p => p.id == provider || !contains(hiddenProviders, p.id))
+  source geo = android.location
   state loc = {} persist
+  state fix = {}
+  on geo first {
+    if value.available { fix = {lat: round(geo.lat, 2), lon: round(geo.lon, 2)} }
+    if !value.granted { fix = {} }
+  }
+  let lat = loc.lat ?? (geo.available ? round(geo.lat, 2) : fix.lat)
+  let lon = loc.lon ?? (geo.available ? round(geo.lon, 2) : fix.lon)
+  let ready = lat != null && lon != null
+  let service = provider == "yandex" ? "Yandex" : provider == "wttr" ? "wttr.in" : "Open-Meteo"
+  let serviceUrl = provider == "yandex" ? (ready ? "https://yandex.com/weather/en?lat=${lat}&lon=${lon}" : "https://yandex.com/weather/en") : provider == "wttr" ? "https://wttr.in/" : "https://open-meteo.com/"
   state recent = [] persist
   state picking = false
   // The search's JSON, "searching" while it runs, or "".
   state found = ""
-  // Reads the public yandex.com/weather page (Yandex's keyed API isn't open to new users) and
-  // searches places with OpenStreetMap Nominatim. Prints one line of JSON.
+  // Normalize both JSON APIs into the same local-day and three-hour display format.
   let script = """
-# Weather from Yandex Weather, run as python3 -c with:
-#   (no args) or "" ""   weather where Yandex locates you (by IP)
-#   LAT LON              weather at a point
-#   --search TEXT        places matching TEXT (OpenStreetMap Nominatim)
-# Prints one line of JSON.
-import html
 import json
+import html
 import re
 import sys
 import time
 import urllib.parse
 import urllib.request
+from datetime import datetime, date, timedelta, timezone
+from zoneinfo import ZoneInfo
 
-UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36"
+UA = "TerminalWeather/2.1.0 (Omalauncher; https://github.com/Luciy90)"
 
+def get(url, **params):
+    req = urllib.request.Request(url + "?" + urllib.parse.urlencode(params, safe=","),
+                                 headers={"User-Agent": UA, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=18) as response:
+        return json.load(response)
 
-def get(url, headers=None):
+def search(query, language):
+    data = get("https://geocoding-api.open-meteo.com/v1/search", name=query.strip(), count=6, language=language)
+    return [dict(name=r["name"], region=", ".join(x for x in (r.get("admin1"), r.get("country")) if x and x != r["name"]),
+                 lat=round(r["latitude"],4), lon=round(r["longitude"],4), zone=r.get("timezone"))
+            for r in data.get("results", [])]
+
+WMO = {0:113,1:116,2:119,3:122,45:248,48:248,51:266,53:266,55:266,56:317,57:317,
+       61:296,63:302,65:308,66:317,67:317,71:326,73:332,75:338,77:350,80:296,81:302,
+       82:356,85:326,86:338,95:389,96:389,99:389}
+WTTR = {176:296,179:326,182:317,185:317,200:389,227:230,260:248,263:266,281:317,284:317,
+        293:296,299:302,305:308,311:317,314:317,320:317,323:326,329:332,335:338,353:296,
+        359:356,362:317,365:317,368:326,371:338,374:350,377:350,386:389,392:389,395:389}
+NAMES = {113:"clear",116:"partly cloudy",119:"cloudy",122:"overcast",143:"mist",230:"blizzard",
+         248:"fog",266:"drizzle",296:"light rain",302:"rain",308:"heavy rain",317:"sleet",
+         326:"light snow",332:"snow",338:"heavy snow",350:"ice pellets",356:"heavy showers",389:"thunderstorm"}
+
+def direction(deg):
+    return "N NE E SE S SW W NW".split()[int((float(deg)+22.5)//45)%8]
+
+def moon(day):
+    phase = (date.fromisoformat(day)-date(2000,1,6)).days / 29.53059
+    return ("new moon","waxing crescent","first quarter","waxing gibbous","full moon",
+            "waning gibbous","last quarter","waning crescent")[round(phase*8)%8]
+
+def daylight(seconds):
+    if seconds is None:
+        return "—"
+    h,m = divmod(round(seconds/60),60)
+    return f"{h:02d}:{m:02d}"
+
+def daily(day, lo, hi, code, parts, rise, setting, duration, uv, phase):
+    return dict(title=day, stamp=datetime.fromisoformat(day).replace(tzinfo=timezone.utc).timestamp(),
+                min=round(float(lo)), max=round(float(hi)), code=code, cond=NAMES.get(code,"—"),
+                parts=parts, sunrise=rise or "—", sunset=setting or "—", daylight=daylight(duration),
+                uv=uv, uvText="" if uv is None else "very high" if uv>=8 else "high" if uv>=6 else "moderate" if uv>=3 else "low",
+                moon=phase)
+
+PARTS = [("morning",9),("day",15),("evening",21),("night",0)]
+
+def meteo(lat, lon, zone):
+    fields = "temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,is_day"
+    d = get("https://api.open-meteo.com/v1/forecast", latitude=lat, longitude=lon, timezone="auto",
+            wind_speed_unit="ms", forecast_days=10, past_days=1,
+            current=fields+",wind_gusts_10m,relative_humidity_2m,pressure_msl",
+            hourly=fields+",precipitation_probability,visibility",
+            daily="temperature_2m_min,temperature_2m_max,weather_code,sunrise,sunset,daylight_duration,uv_index_max")
+    c,h,a = d["current"],d["hourly"],d["daily"]
+    today = c["time"][:10]
+    start = h["time"].index(c["time"][:13]+":00")
+    code = WMO[c["weather_code"]]
+    prev = h["temperature_2m"][start-24]
+    now = dict(temp=round(c["temperature_2m"]), feels=round(c["apparent_temperature"]), code=code,
+               cond=NAMES[code], night=not c["is_day"], yesterday=round(prev) if prev is not None else None,
+               humidity=c["relative_humidity_2m"], pressure=round(c["pressure_msl"]*0.750062),
+               wind=c["wind_speed_10m"], gust=c.get("wind_gusts_10m"), windDir=direction(c["wind_direction_10m"]),
+               visibility=h["visibility"][start])
+    hours = [dict(time=t,label=t[11:13],temp=round(h["temperature_2m"][i]),code=WMO[h["weather_code"][i]],
+                  night=not h["is_day"][i],rain=h["precipitation_probability"][i])
+             for i,t in enumerate(h["time"][start:start+24],start)]
+    days = []
+    for i,day in enumerate(a["time"]):
+        if day < today or a["temperature_2m_max"][i] is None:
+            continue
+        parts = []
+        for name,hour in PARTS:
+            j = h["time"].index(f"{day}T{hour:02d}:00")
+            if any(h[k][j] is None for k in fields.split(",")):
+                continue
+            parts.append(dict(part=name,temp=round(h["temperature_2m"][j]),feels=round(h["apparent_temperature"][j]),
+                              code=WMO[h["weather_code"][j]],wind=h["wind_speed_10m"][j],dir=direction(h["wind_direction_10m"][j])))
+        uv = a["uv_index_max"][i]
+        days.append(daily(day,a["temperature_2m_min"][i],a["temperature_2m_max"][i],WMO[a["weather_code"][i]],parts,
+                          (a["sunrise"][i] or "")[11:],(a["sunset"][i] or "")[11:],a["daylight_duration"][i],
+                          round(uv) if uv is not None else None,moon(day)))
+    return now,hours,days,None
+
+def clock(value):
+    try:
+        return datetime.strptime(value,"%I:%M %p").strftime("%H:%M")
+    except (ValueError,TypeError):
+        return None
+
+def wttr(lat,lon,zone):
+    d = get(f"https://wttr.in/{lat},{lon}",format="j1")
+    c = d["current_condition"][0]
+    local = datetime.now(ZoneInfo(zone) if zone else None).replace(tzinfo=None)
+    def code(r):
+        k = int(r["weatherCode"])
+        return WTTR.get(k,k)
+    def wind(r):
+        return round(float(r["windspeedKmph"])/3.6,1)
+    days,hours = [],[]
+    for w in d["weather"]:
+        day = w["date"]
+        astro = w["astronomy"][0]
+        rise,setting = clock(astro.get("sunrise")),clock(astro.get("sunset"))
+        duration = None
+        if rise and setting:
+            duration = (datetime.strptime(setting,"%H:%M")-datetime.strptime(rise,"%H:%M")).seconds
+        def night(t):
+            return not (rise <= t < setting) if rise and setting else None
+        if not days:
+            dark = night(local.strftime("%H:%M"))
+        rows = {int(r["time"])//100:r for r in w["hourly"]}
+        for hour,r in sorted(rows.items()):
+            t = datetime.fromisoformat(day).replace(hour=hour)
+            if local.replace(hour=local.hour//3*3,minute=0,second=0,microsecond=0) <= t < local+timedelta(hours=24):
+                chance = [int(r[k]) for k in ("chanceofrain","chanceofsnow") if r.get(k) is not None]
+                hours.append(dict(time=t.isoformat(),label=f"{hour:02d}",temp=int(r["tempC"]),code=code(r),
+                                  night=night(t.strftime("%H:%M")),rain=max(chance,default=None)))
+        parts = [dict(part=name,temp=int(r["tempC"]),feels=int(r["FeelsLikeC"]),code=code(r),
+                      wind=wind(r),dir=direction(r["winddirDegree"])) for name,hour in PARTS if (r:=rows.get(hour))]
+        days.append(daily(day,w["mintempC"],w["maxtempC"],code(rows[15]),parts,rise,setting,duration,
+                          int(w["uvIndex"]) if w.get("uvIndex") else None,astro.get("moon_phase","").lower()))
+    now = dict(temp=int(c["temp_C"]),feels=int(c["FeelsLikeC"]),code=code(c),cond=c["weatherDesc"][0]["value"].strip(),
+               night=dark,wind=wind(c),windDir=direction(c["winddirDegree"]),humidity=int(c["humidity"]),
+               pressure=round(float(c["pressure"])*0.750062),visibility=float(c["visibility"])*1000)
+    return now,hours[:8],days,d["nearest_area"][0]["areaName"][0]["value"]
+
+def yandex_page(url, headers=None):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "en", **(headers or {})})
     with urllib.request.urlopen(req, timeout=20) as r:
         return r.read().decode("utf-8", "replace")
@@ -331,7 +462,7 @@ def code(cond):
     return next((v for k, v in CODES if k in c), 116)
 
 
-def clock(s):
+def yclock(s):
     # '7:32 am' -> '07:32'.
     m = re.search(r"(\d+):(\d+)\s*([ap])\.?m", s or "", re.I)
     if not m:
@@ -344,7 +475,7 @@ def clock(s):
 def hour(s):
     # '2 pm' -> '14', 'sunset 5:57 pm' -> '17:57'.
     if ":" in s:
-        return clock(s)
+        return yclock(s)
     m = re.search(r"(\d+)\s*([ap])", s, re.I)
     return s if not m else f"{int(m.group(1)) % 12 + (12 if m.group(2).lower() == 'p' else 0):02d}"
 
@@ -357,7 +488,7 @@ def flight(page):
 
 def weather(lat=None, lon=None):
     q = f"?lat={lat}&lon={lon}" if lat is not None else ""
-    page = get("https://yandex.com/weather/en" + q)
+    page = yandex_page("https://yandex.com/weather/en" + q)
     data = flight(page)
 
     m = re.search(r'"fact":(\{[^{}]*\})', data)
@@ -399,7 +530,7 @@ def weather(lat=None, lon=None):
             "temp": deg(text(main.group(1))),
             "cond": cond_h,
             "code": code(cond_h),
-            "rain": int(rain.group(1)) if rain else 0,
+            "rain": int(rain.group(1)) if rain else None,
         })
 
     # Days: one <article data-day> card each, again rendered twice.
@@ -450,9 +581,9 @@ def weather(lat=None, lon=None):
             "code": parts[1]["code"],
             "cond": parts[1]["cond"],
             "parts": parts,
-            "sunrise": clock(dur[0]) if len(dur) > 0 else None,
+            "sunrise": yclock(dur[0]) if len(dur) > 0 else None,
             "daylight": dur[1] if len(dur) > 1 else None,
-            "sunset": clock(dur[2]) if len(dur) > 2 else None,
+            "sunset": yclock(dur[2]) if len(dur) > 2 else None,
             "water": deg(info.get("water t°")),
             "moon": moon.group(1).replace("-", " ") if moon else None,
             "uv": deg(uv),
@@ -488,42 +619,57 @@ def weather(lat=None, lon=None):
     }
 
 
-def search(query):
-    url = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(
-        {"q": query, "format": "jsonv2", "limit": 6, "accept-language": "en", "addressdetails": 1})
-    out = []
-    for r in json.loads(get(url, {"User-Agent": "omalauncher-yandex-weather/1.0"})):
-        a = r.get("address", {})
-        name = r.get("name") or r["display_name"].split(",")[0]
-        region = ", ".join(x for x in (a.get("state"), a.get("country")) if x and x != name)
-        out.append({"name": name, "region": region, "lat": round(float(r["lat"]), 4), "lon": round(float(r["lon"]), 4)})
-    return out
 
+def yandex(lat,lon,zone):
+    data = weather(lat,lon)
+    days = data["days"]
+    hours = data["hours"][:24]
+    today = datetime.now(ZoneInfo(zone) if zone else None).date()
+    if not days or not hours or data["now"]["temp"] is None:
+        sys.exit("Incomplete Yandex forecast")
+    for i,d in enumerate(days):
+        day = today + timedelta(days=i)
+        d["title"] = day.isoformat()
+        d["stamp"] = datetime(day.year,day.month,day.day,tzinfo=timezone.utc).timestamp()
+    for i,h in enumerate(hours):
+        day = days[min((int(hours[0]["label"])+i)//24,len(days)-1)]
+        t = h["label"]+":00"
+        h["night"] = not (day["sunrise"] <= t < day["sunset"]) if day["sunrise"] and day["sunset"] else data["now"]["night"]
+    return data["now"],hours,days,data["place"]
+
+def main(mode,*args):
+    if mode == "--search":
+        return search(*args)
+    lat,lon,zone = args
+    if not lat or not lon:
+        return {}
+    now,hours,days,place = {"wttr":wttr,"meteo":meteo,"yandex":yandex}[mode](float(lat),float(lon),zone)
+    if not days or not hours:
+        sys.exit("Incomplete forecast")
+    stride = 3 if mode=="wttr" else 1
+    rain = max((h["rain"] for h in hours[:12//stride] if h["rain"] is not None),default=None)
+    hours[0].update(temp=now["temp"],code=now["code"],night=now["night"])
+    return dict(provider=mode,lat=lat,lon=lon,place=place,fetched=int(time.time()),now=now,days=days,
+                steps=hours[::3//stride],rain=rain)
 
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    if args[:1] == ["--search"]:
-        print(json.dumps(search(" ".join(args[1:])), ensure_ascii=False))
-    elif len(args) >= 2 and args[0] not in ("", "null"):
-        print(json.dumps(weather(float(args[0]), float(args[1])), ensure_ascii=False))
-    else:
-        print(json.dumps(weather(), ensure_ascii=False))
+    print(json.dumps(main(*sys.argv[1:]),ensure_ascii=False))
 """
-  source wx = cmd("python3 -c ${sh(script)} ${sh(loc.lat ?? "")} ${sh(loc.lon ?? "")}") every 30m timeout 30s json status
-  let w = wx.out
+  source wx = cmd("python3 -c ${sh(script)} ${sh(provider)} ${sh(lat ?? "")} ${sh(lon ?? "")} ${sh(loc.zone ?? "")}") every 30m timeout 30s json status
+  let w = wx.out.provider == provider && num(wx.out.lat) == lat && num(wx.out.lon) == lon ? wx.out : null
+  let loading = wx == null || (wx.ok && w == null && ready)
+  let message = !ready ? str.search : loading ? str.loading : str.offline
   let cur = w.now
   let day = w.days[0]
-  let place = lower(loc.name ?? w.place ?? "")
+  let place = lower(loc.name ?? w.place ?? (ready ? "local" : "weather"))
   let results = found == "" || found == "searching" ? [] : parseJson(found) ?? []
   // Clear or partly cloudy gets a warm sun or a cool moon; everything else stays neutral.
   let sky = contains([113, 116], cur.code) ? (cur.night ? blue : yellow) : foreground
-  let sunHours = [num(sub(day.sunrise ?? "07", 0, 2)), num(sub(day.sunset ?? "19", 0, 2))]
-  // The next 24 hours in 3-hour steps, as in the today widget.
-  let steps = range(0, 24, 3).map(i => w.hours[i]).filter(h => h != null)
+  let steps = w.steps ?? []
   let lowest = min((w.days ?? []).map(d => d.min))
   let highest = max((w.days ?? []).map(d => d.max))
   let uv = day.uv ?? cur.uv
-  let rainSoon = max((w.hours ?? []).take(12).map(h => h.rain))
+  let rainSoon = w.rain
   state openDay = -1
 
   onTap: screen()
@@ -532,12 +678,7 @@ if __name__ == "__main__":
   source modes = android.modes
   let frameSecond = modes.saver ? 0 : floor(secondClock ?? 0)
   let frost = cur.temp < 0 ? blue : cur.temp < 10 ? cyan : cur.temp < 27 ? green : orange
-  state lastSync = null persist
-  on wx first {
-    if value.out.fetched != null { lastSync = {stamp: value.out.fetched, lat: loc.lat, lon: loc.lon} }
-  }
-  let stamp = w.fetched ?? (lastSync.lat == loc.lat && lastSync.lon == loc.lon ? lastSync.stamp : null)
-  let syncLabel = wx == null ? "..." : (cur == null ? "ERR" : "OK") + (stamp == null ? "" : " " + fmtTime(stamp, "HH:mm"))
+  let syncLabel = !ready ? "location" : loading ? "..." : cur == null ? "ERR" : "OK " + fmtTime(w.fetched, "HH:mm")
   let hourlyTemps = steps.map(s => s.temp)
   let bottomTemp = min(hourlyTemps)
   let topTemp = max(hourlyTemps)
@@ -1852,8 +1993,8 @@ if __name__ == "__main__":
     }
   }
 
-  component DayName(title, i) {
-    Text { text: i == 0 ? str.today : i == 1 ? str.tomorrow : "${lower(fmtTime(now + 86400 * i, "EEE"))} ${words(trim(split(title, ",")[1]))[0]}"; fontSize: 12; font: mono; maxLines: 1 }
+  component DayName(stamp, i) {
+    Text { text: i == 0 ? str.today : i == 1 ? str.tomorrow : lower(fmtTime(stamp, "EEE d", "UTC")); fontSize: 12; font: mono; maxLines: 1 }
   }
 
   // Reuse positions across frames. Draw behind the readout, inside the tile.
@@ -1906,11 +2047,11 @@ if __name__ == "__main__":
         align: center
         gap: 2
         Text { text: "wx@"; color: green; font: mono; fontSize: 12 }
-        Text { text: (place || "yandex") + ":~$"; color: accent; font: mono; fontSize: 12; maxLines: 1; weight: 1 }
+        Text { text: place + ":~$"; color: accent; font: mono; fontSize: len(place) > 8 ? 10 : 12; maxLines: 1; weight: 1 }
         Cursor { }
-        if !low { Text { text: lower(fmtTime(now, short || narrow ? "EE dd.MM" : "EE dd.MM.yy")); fontSize: 11; font: mono; color: muted } }
+        if !low { Text { text: lower(fmtTime(now, len(place) > 8 ? "dd.MM" : short || narrow ? "EE dd.MM" : "EE dd.MM.yy")); fontSize: 11; font: mono; color: muted } }
       }
-      if !short { Rule { label: syncLabel; tint: wx == null ? muted : cur == null ? red : green } }
+      if !short { Rule { label: syncLabel; tint: loading || !ready ? muted : cur == null ? red : green } }
       Spacer { weight: 1 }
       if cur != null {
         Row {
@@ -1937,7 +2078,7 @@ if __name__ == "__main__":
           Row {
             gap: 3
             align: center
-            Text { text: lower(fmtTime(now + 86400 * (i + 1), "EEE")); font: mono; fontSize: 11; color: accent; width: 21; maxLines: 1 }
+            Text { text: lower(fmtTime(d.stamp, "EEE", "UTC")); font: mono; fontSize: 11; color: accent; width: 21; maxLines: 1 }
             Mark { k: d.code; width: 23 }
             Text { text: "${d.max}° ${d.min}°"; font: mono; fontSize: 11; weight: 1; maxLines: 1 }
             if !narrow {
@@ -1947,13 +2088,13 @@ if __name__ == "__main__":
           }
         }
       } else {
-        Text { text: wx == null ? str.loading : str.offline; style: small; color: muted }
+        Text { text: message; style: small; color: muted }
       }
     }
   }
 
   screen {
-    title: "$ yandex weather"
+    title: "$ terminal weather"
     Column {
       fill: true
       gap: 0
@@ -1961,7 +2102,48 @@ if __name__ == "__main__":
         weight: 1
         scroll: true
         gap: 9
-        // Where: the picked place or "located by IP", and the picker.
+        Flow {
+          gap: 5
+          for item in visibleProviders key item.id {
+            Text {
+              text: provider == item.id ? "[ " + item.name + " ]" : item.name
+              color: provider == item.id ? green : muted
+              fontSize: 12
+              font: mono
+              padding: [7, 2]
+              onTap: { openDay = -1; provider = item.id; editProviders = false }
+            }
+          }
+          Text {
+            text: editProviders ? "[ " + str.done + " ]" : "[±]"
+            font: mono
+            fontSize: 12
+            padding: [7, 5]
+            color: accent
+            onTap: editProviders = !editProviders
+          }
+        }
+        if editProviders {
+          Column {
+            gap: 2
+            for item in providers key item.id {
+              let active = provider == item.id
+              let hidden = contains(hiddenProviders, item.id)
+              Text {
+                text: (active ? "[*] " : hidden ? "[ ] " : "[x] ") + item.name
+                font: mono
+                fontSize: 13
+                padding: [8, 6]
+                color: active ? green : hidden ? muted : foreground
+                onTap: {
+                  if !active {
+                    hiddenProviders = hidden ? hiddenProviders.filter(id => id != item.id) : flatten([hiddenProviders, [item.id]])
+                  }
+                }
+              }
+            }
+          }
+        }
         Row {
           gap: 8
           align: center
@@ -1969,17 +2151,17 @@ if __name__ == "__main__":
           Column {
             gap: 0
             weight: 1
-            Text { text: place == "" ? "…" : place; style: body; maxLines: 1 }
-            Text { text: loc.name == null ? str.located : str.picked(loc.lat, loc.lon); style: label; color: muted; maxLines: 1 }
+            Text { text: loc.name ?? w.place ?? str.here; style: body; maxLines: 1 }
+            Text { visible: ready; text: loc.name == null ? "${lat}, ${lon}" : str.picked(lat, lon); style: label; color: muted; maxLines: 1 }
           }
-          Text { text: "[ ${picking ? str.done : str.change} ]"; font: mono; padding: [4,10]; color: green; onTap: { picking = !picking; found = "" } }
+          Text { visible: ready; text: "[ ${picking ? str.done : str.change} ]"; font: mono; padding: [4,10]; color: green; onTap: { picking = !picking; found = "" } }
         }
-        if picking {
+        if picking || !ready {
           Column {
             gap: 8
             Input {
               placeholder: str.search
-              onSubmit: { found = "searching"; found = run("python3 -c ${sh(script)} --search ${sh(value)}") }
+              onSubmit: { found = "searching"; found = run("python3 -c ${sh(script)} --search ${sh(value)} ${sh(lang())}") }
             }
             if found == "searching" {
               Text { text: str.searching; style: small; color: muted }
@@ -1993,7 +2175,7 @@ if __name__ == "__main__":
                 padding: [10, 8]
                 border: 1
                 borderColor: alpha(muted, 0.3)
-                onTap: { loc = r; recent = flatten([[r], recent.filter(x => x.name != r.name)]).take(5); picking = false; found = "" }
+                onTap: { loc = r; openDay = -1; recent = flatten([[r], recent.filter(x => x.name != r.name)]).take(5); picking = false; found = "" }
                 Column {
                   gap: 0
                   weight: 1
@@ -2002,19 +2184,20 @@ if __name__ == "__main__":
                 }
               }
             }
+            Text { text: "Open-Meteo · GeoNames ↗"; font: mono; style: label; color: muted; onTap: url("https://open-meteo.com/en/docs/geocoding-api") }
             Text { text: str.quick; style: label; color: accent }
             Flow {
               gap: 8
-              Button { text: str.here; color: loc.name == null ? accent : muted; onTap: { loc = {}; picking = false; found = "" } }
+              Button { text: str.here; color: loc.name == null ? accent : muted; onTap: { if !geo.granted { location("request") }; loc = {}; picking = false; found = ""; openDay = -1 } }
               for r in recent key r.name {
-                Button { text: lower(r.name); color: loc.name == r.name ? accent : muted; onTap: { loc = r; picking = false; found = "" } }
+                Button { text: lower(r.name); color: loc.name == r.name ? accent : muted; onTap: { loc = r; openDay = -1; picking = false; found = "" } }
               }
             }
           }
         }
-        Rule { label: syncLabel; tint: wx == null ? muted : cur == null ? red : green }
+        if ready { Rule { label: syncLabel; tint: loading ? muted : cur == null ? red : green } }
         if cur == null {
-          Text { text: wx == null ? str.loading : "${str.offline}${wx.err ? ": " + last(lines(wx.err)) : ""}"; style: body; color: muted }
+          Text { visible: ready; text: message; style: body; color: muted }
         } else {
           // Now.
           Row {
@@ -2040,15 +2223,15 @@ if __name__ == "__main__":
           Grid {
             columns: 2
             gap: 8
-            Stat { glyph: ">>"; label: str.wind(str.dir(cur.windDir ?? "")); value: str.gusts(cur.wind, cur.gust); tint: cyan }
+            Stat { glyph: ">>"; label: str.wind(str.dir(cur.windDir ?? "")); value: cur.gust == null ? "${cur.wind} ${str.ms}" : str.gusts(cur.wind, cur.gust); tint: cyan }
             Stat { glyph: "%%"; label: str.humidity; value: "${cur.humidity}%"; tint: blue }
-            Stat { glyph: "//"; label: str.rain12; value: "${rainSoon}%"; tint: blue }
-            Stat { glyph: "**"; label: str.uv; value: "${uv} ${str.uvText(uv, day.uvText ?? "")}"; tint: uv >= 6 ? red : uv >= 3 ? yellow : green }
+            Stat { glyph: "//"; label: str.rain12; value: rainSoon == null ? "—" : "${rainSoon}%"; tint: blue }
+            Stat { glyph: "**"; label: str.uv; value: uv == null ? "—" : "${uv} ${str.uvText(uv, day.uvText ?? "")}"; tint: uv >= 6 ? red : uv >= 3 ? yellow : green }
             Stat { glyph: "=="; label: str.pressure; value: "${cur.pressure} ${str.mmHg}" }
             if cur.water != null {
               Stat { glyph: "~~"; label: str.water; value: "${cur.water}°"; tint: cyan }
             } else {
-              Stat { glyph: ".."; label: str.visibility; value: "${round(cur.visibility / 1000)} ${str.km}" }
+              Stat { glyph: ".."; label: str.visibility; value: cur.visibility == null ? "—" : "${round(cur.visibility / 1000)} ${str.km}" }
             }
           }
           Rule { label: "24h" }
@@ -2065,20 +2248,20 @@ if __name__ == "__main__":
                   align: center
                   Text { text: i == 0 ? str.now : s.label; style: label; color: muted; align: center }
                   let level = topTemp == bottomTemp ? 3 : round(7 * (s.temp - bottomTemp) / max(1, topTemp - bottomTemp))
-                  let filled = ceil(s.rain / 25)
+                  let filled = ceil((s.rain ?? 0) / 25)
                   let hue = s.temp < 0 ? blue : s.temp < 10 ? cyan : s.temp < 27 ? green : orange
-                  Mark { k: s.code; dark: num(s.label) < sunHours[0] || num(s.label) >= sunHours[1] }
+                  Mark { k: s.code; dark: s.night }
                   Text { text: "${s.temp}°"; color: hue; font: mono; fontSize: 12; align: center }
                   Text { text: pad("", 2, sub(levels, level, level + 1)); font: mono; fontSize: 14; maxLines: 1; align: center; color: hue }
-                  Text { text: "${s.rain}%"; font: mono; fontSize: 10; align: center; color: s.rain >= 30 ? blue : muted }
+                  Text { text: s.rain == null ? "—" : "${s.rain}%"; font: mono; fontSize: 10; align: center; color: s.rain >= 30 ? blue : muted }
                   Text { spans: ["[", {text: sub("####", 0, filled), color: blue}, sub("....", filled, 4), "]"]; font: mono; color: muted; fontSize: 9; align: center; maxLines: 1 }
                 }
               }
             }
           }
-          Rule { label: "10d" }
+          Rule { label: "${len(w.days)}d" }
           // Ten days: icon and the day's low to high on a shared scale; tap one for morning to night.
-          Text { text: "$ " + str.tenDays; style: label; color: accent }
+          Text { text: "$ " + (lang() == "ru" && len(w.days) == 3 ? "3 дня · нажмите на день для деталей" : lang() == "uk" && len(w.days) == 3 ? "3 дні · торкніться дня для деталей" : replace(str.tenDays, "10", "${len(w.days)}")); style: label; color: accent }
           for d, i in w.days key d.title {
             Column {
               gap: 6
@@ -2086,7 +2269,7 @@ if __name__ == "__main__":
               Row {
                 gap: 8
                 align: center
-                DayName { title: d.title; i: i; width: 72 }
+                DayName { stamp: d.stamp; i: i; width: 72 }
                 Mark { k: d.code; width: 26 }
                 Text { text: "${d.min}°"; style: small; color: muted; width: 36; align: end; maxLines: 1 }
                 let span = max(highest - lowest, 1)
@@ -2125,7 +2308,7 @@ if __name__ == "__main__":
                     }
                   }
                   Text {
-                    text: "${str.sky(d.code, d.cond)} · ${str.sun(d.sunrise, d.sunset)} · ${str.uvShort} ${d.uv}${d.water != null ? " · " + str.waterT(d.water) : ""}"
+                    text: "${str.sky(d.code, d.cond)} · ${str.sun(d.sunrise, d.sunset)} · ${str.uvShort} ${d.uv ?? "—"}${d.water != null ? " · " + str.waterT(d.water) : ""}"
                     style: small
                     color: muted
                   }
@@ -2152,12 +2335,10 @@ if __name__ == "__main__":
         fill: width
         align: center
         height: 32
-        if cur != null && w.url != null {
-          Text { text: "[ yandex weather ↗ ]"; padding: [0,7]; font: mono; fontSize: 12; color: green; onTap: url(w.url) }
-        }
+        Text { text: "[ ${service} ↗ ]"; padding: [0,5]; font: mono; fontSize: 12; color: green; onTap: url(serviceUrl) }
         Spacer { weight: 1 }
         Text {
-          spans: ["[ github.com/", {text: "Luciy90 ↗", color: accent}, " ]"]
+          spans: ["[ ", {text: "Luciy90 ↗", color: accent}, " ]"]
           color: muted
           font: mono
           fontSize: 12
